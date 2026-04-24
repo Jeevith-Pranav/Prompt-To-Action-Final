@@ -4,7 +4,11 @@ class PromptToESP32 {
       window.location.hostname === "127.0.0.1" ||
       window.location.protocol === "file:";
 
+<<<<<<< HEAD
     this.backendURL = isLocal ? "https://prompt-to-action-final.onrender.com/" : window.location.origin;
+=======
+    this.backendURL = "https://prompt-to-action-final.onrender.com";
+>>>>>>> 34159a2 (fixed API handling and frontend integration)
     this.recognition = null;
     this.analyser = null
     this.microphone = null
@@ -251,7 +255,10 @@ class PromptToESP32 {
 
   async generateCode() {
     const prompt = this.promptInput.value.trim()
-    if (!prompt) { this.showStatus("Please enter a prompt", "error"); return }
+    if (!prompt) {
+      this.showStatus("Please enter a prompt", "error")
+      return
+    }
 
     this.setLoading(true)
     this.showStatus("Generating Arduino code...", "info")
@@ -263,18 +270,32 @@ class PromptToESP32 {
         body: JSON.stringify({ prompt }),
       })
 
-      const data = await response.json()
-      if (!response.ok) throw new Error(data.error || "Failed to generate code")
+      // 🔍 Read response as text first
+      const text = await response.text()
+      console.log("RAW RESPONSE:", text)
+
+      let data
+      try {
+        data = JSON.parse(text)
+      } catch (err) {
+        throw new Error("Server returned invalid response (not JSON)")
+      }
+
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to generate code")
+      }
 
       this.codeOutput.textContent = data.code
       this.showStatus("Code generated successfully!", "success")
+
     } catch (error) {
       console.error("Error generating code:", error)
       this.showStatus(`Error: ${error.message}`, "error")
       this.codeOutput.textContent = "// Error generating code. Please try again."
-    } finally { this.setLoading(false) }
+    } finally {
+      this.setLoading(false)
+    }
   }
-
   async uploadCode(ota = false) {
     const code = this.codeOutput.textContent.trim()
     if (!code || code.includes("// Generated Arduino code will appear here") || code.includes("// Error generating code")) {
