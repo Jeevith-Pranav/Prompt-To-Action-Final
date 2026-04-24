@@ -4,7 +4,7 @@ class PromptToESP32 {
       window.location.hostname === "127.0.0.1" ||
       window.location.protocol === "file:";
 
-    this.backendURL = isLocal ? "http://localhost:5000" : window.location.origin;
+    this.backendURL = isLocal ? "https://prompt-to-action-final.onrender.com/" : window.location.origin;
     this.recognition = null;
     this.analyser = null
     this.microphone = null
